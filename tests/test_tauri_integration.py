@@ -25,7 +25,7 @@ class TestProjectStructure(unittest.TestCase):
     def test_tauri_conf_valid_json(self):
         with open(PROJECT_ROOT / "src-tauri" / "tauri.conf.json") as f:
             conf = json.load(f)
-        self.assertEqual(conf["productName"], "StemTube Desktop")
+        self.assertEqual(conf["productName"], "StemTube Desktop Friend")
         self.assertIn("nsis", str(conf["bundle"]["targets"]))
 
     def test_main_rs_exists(self):
@@ -118,11 +118,17 @@ class TestMainRs(unittest.TestCase):
             content = f.read()
         self.assertIn("5011", content)
 
-    def test_contains_sidecar_detection(self):
+    def test_contains_backend_detection(self):
+        """The shell locates the downloaded backend and runs app.py from its venv.
+
+        It has never spawned a stemtube-backend.exe sidecar: the release ships a
+        zipped Python backend, so the shell resolves the extracted directory and
+        starts app.py with that venv's interpreter.
+        """
         with open(PROJECT_ROOT / "src-tauri" / "src" / "main.rs") as f:
             content = f.read()
         self.assertIn("stemtube-backend", content)
-        self.assertIn("stemtube-backend.exe", content)
+        self.assertIn("app.py", content)
 
     def test_contains_dev_mode_fallback(self):
         with open(PROJECT_ROOT / "src-tauri" / "src" / "main.rs") as f:
