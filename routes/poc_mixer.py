@@ -100,7 +100,7 @@ def _drums_ref(stems_map):
         full = os.path.join(os.path.dirname(path), "drums_full.mp3")
         if os.path.exists(full):
             return full
-    return _drums_ref(stems_map)
+    return stems_map.get("drums")
 
 
 def _set_prep(eid, stage, pct, done=False, error=None):
