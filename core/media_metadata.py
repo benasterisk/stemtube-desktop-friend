@@ -3,11 +3,12 @@ Media metadata for lyrics lookup: artist, track and sung language.
 
 YouTube (through yt-dlp) gives music metadata (`artist`, `track`) only for some videos,
 but usually the declared audio `language`, the uploader and the tags. The metadata is
-captured at download time and stored as JSON in `global_downloads.media_metadata`.
+captured at download time and stored as JSON in `global_downloads.media_metadata`;
+songs downloaded before that are fetched lazily (one yt-dlp metadata request) and cached.
 
-Desktop editions have no shared cookie broker, so the lazy re-fetch of missing metadata
-is unavailable: fetch_youtube_metadata() returns {} and the lyrics pipeline falls back to
-the song title and its ID3 tags (resolve_artist_track).
+The lookup goes through the shared cookie jar (core/cookie_broker), so it reuses the same
+signed-in YouTube session as the searches and downloads instead of hitting YouTube
+anonymously and tripping its bot check.
 """
 
 import logging
@@ -43,22 +44,14 @@ def from_ytdlp_info(info: Dict) -> Dict:
 
 
 def fetch_youtube_metadata(video_id: str) -> Dict:
-    """
-    One metadata-only yt-dlp request (no download). {} on failure.
-
-    Desktop editions ship no cookie broker, so this degrades to {} rather than raising:
-    the caller then relies on the title and the ID3 tags.
-    """
+    """One metadata-only yt-dlp request (no download), on the shared jar. {} on failure."""
     if not video_id or not YOUTUBE_ID.match(video_id):
         return {}
     try:
         from core.cookie_broker import youtube_dl
-    except ImportError:
-        logger.debug("[METADATA] No cookie broker in this edition, skipping yt-dlp metadata fetch")
-        return {}
-    try:
+        from core.js_runtime import get_js_runtimes_config
         opts = {'quiet': True, 'no_warnings': True, 'skip_download': True,
-                'js_runtimes': {'deno': {}, 'node': {}}}
+                'js_runtimes': get_js_runtimes_config()}
         with youtube_dl(opts) as ydl:
             info = ydl.extract_info(f"https://www.youtube.com/watch?v={video_id}", download=False)
         meta = from_ytdlp_info(info)
@@ -72,11 +65,7 @@ def fetch_youtube_metadata(video_id: str) -> Dict:
 
 def load_media_metadata(video_id: str, fetch_if_missing: bool = True) -> Dict:
     """Stored metadata for a song; fetched from YouTube and stored when missing."""
-    try:
-        from core.downloads_db import get_media_metadata, update_media_metadata
-    except ImportError:
-        logger.debug("[METADATA] Media metadata storage unavailable")
-        return {}
+    from core.downloads_db import get_media_metadata, update_media_metadata
     meta = get_media_metadata(video_id) or {}
     if meta or not fetch_if_missing:
         return meta

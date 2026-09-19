@@ -9,13 +9,12 @@ import threading
 from typing import Dict, List, Any, Optional, Tuple
 from pathlib import Path
 
-import yt_dlp
 import re
 import requests
 from bs4 import BeautifulSoup
 
 from .config import get_setting
-from .download_manager import get_youtube_cookies_config
+from .cookie_broker import youtube_dl
 from .js_runtime import get_js_runtimes_config
 
 # Constants
@@ -111,10 +110,8 @@ class AiotubeClient:
                 'extract_flat': True,
                 'no_warnings': True,
             }
-            # Add cookies configuration (file or browser, with fallback)
-            ydl_opts.update(get_youtube_cookies_config())
-
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            # Cookies come from the shared jar (cookie_broker), not a `cookiefile`.
+            with youtube_dl(ydl_opts) as ydl:
                 search_results = ydl.extract_info(f"ytsearch{max_results}:{query}", download=False)
 
             entries = search_results.get('entries', [])
@@ -478,10 +475,8 @@ class AiotubeClient:
                     'no_warnings': True,
                     'js_runtimes': get_js_runtimes_config(),
                 }
-                # Add cookies configuration (file or browser, with fallback)
-                ydl_opts.update(get_youtube_cookies_config())
-
-                with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                # Cookies come from the shared jar (cookie_broker), not a `cookiefile`.
+                with youtube_dl(ydl_opts) as ydl:
                     info = ydl.extract_info(url, download=False)
 
                 # Extract thumbnail URL
@@ -582,7 +577,9 @@ class AiotubeClient:
                 'no_warnings': True,
             }
 
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            # Suggestions used to run cookie-less; the shared jar makes them look like
+            # the same signed-in session as the searches and downloads around them.
+            with youtube_dl(ydl_opts) as ydl:
                 search_results = ydl.extract_info(f"ytsearch3:{query}", download=False)
 
             entries = search_results.get('entries', [])
