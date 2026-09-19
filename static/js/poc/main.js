@@ -230,7 +230,11 @@ Loader.init(engine, view, (meta, label)=>{
     }
     // Structure needs the real duration → (re)load it now that we have meta.
     if(window.mixer.structureDisplay && window.EXTRACTION_INFO && window.EXTRACTION_INFO.structure_data){
-      try { window.mixer.structureDisplay.loadStructure(window.EXTRACTION_INFO.structure_data, meta.duration); } catch(e){}
+      try {
+        const sd = window.mixer.structureDisplay;
+        const sections = sd.parseSections(window.EXTRACTION_INFO.structure_data);
+        if(sections.length) sd.loadStructure(sections, meta.duration);
+      } catch(e){ console.warn("[structure] load failed", e); }
     }
     // Karaoke auto-loads from EXTRACTION_INFO in its constructor; nothing to do here.
     // Saved takes: restore this song's recordings (friend parity — they reappear
@@ -250,7 +254,12 @@ TempoPitch.init(engine, view);
 // Count-in / Start-marker controller.
 PreCount.init(engine, view);
 // A/B loop selection controller.
-if(window.LoopSel) LoopSel.init(engine, view);
+if(window.LoopSel) // Snap first: LoopSel._snap and the timeline both read Snap.enabled.
+if(window.Snap) Snap.init();
+if(window.Scrub) Scrub.init(engine, view);
+LoopSel.init(engine, view);
+// Ruler drags (scrub / Shift+loop). Safe to call again: wireRuler self-guards.
+if(view.wireRuler) view.wireRuler();
 // Load the SoundTouch worklet up front so stems get their node on first play.
 // (Needs a secure context: localhost is fine; remote needs HTTPS.)
 engine.loadWorklet().then(ok=>{ if(!ok) UI.status("Tempo/pitch disabled (insecure context — use localhost or HTTPS)."); });
