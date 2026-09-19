@@ -404,6 +404,11 @@
   body:not([data-tab="mixer"]) #viewControls { display:none; }
   body[data-tab="mixer"] #focusBtn { display:none !important; }
 
+  /* Stage window (?stage=...): the popup dialog IS the page */
+  body.stage-window #focusBtn, body.stage-window #mixerTabs, body.stage-window > header { display:none !important; }
+  body.stage-window .lyrics-popup-overlay, body.stage-window .chords-grid-popup-overlay { padding:0 !important; background:var(--bg-primary) !important; backdrop-filter:none !important; }
+  body.stage-window .lyrics-popup-dialog, body.stage-window .chords-grid-popup-dialog { width:100vw !important; height:100vh !important; max-width:none !important; max-height:none !important; border-radius:0 !important; box-shadow:none !important; transform:none !important; }
+
   /* The chords/lyrics/popup look comes from Friend's own CSS (chords.css,
      karaoke.css, export.css, structure.css), kept verbatim. Those files use
      Friend's variable names (--accent-color, --bg-tertiary, --text-primary…);
@@ -803,6 +808,7 @@
 <script src="{{ url_for('static', filename='js/poc/loop.js') }}?v={{ cache_buster }}"></script>
 <script src="{{ url_for('static', filename='js/poc/loader.js') }}?v={{ cache_buster }}"></script>
 <script src="{{ url_for('static', filename='js/poc/main.js') }}?v={{ cache_buster }}"></script>
+<script src="{{ url_for('static', filename='js/mixer/stage-window.js') }}?v={{ cache_buster }}"></script>
 <script src="{{ url_for('static', filename='js/poc/export.js') }}?v={{ cache_buster }}"></script>
 
 <!-- Practice-tab display components (kept verbatim from friend) + the compat shim
@@ -944,14 +950,33 @@
       applyTab(b.dataset.tab);
     });
 
-    // Focus button → open the popup matching the current tab.
+    // Focus button → open the current tab (Chords / Lyrics) in a SEPARATE
+    // resizable window (maximizable, full screen on any monitor). That window
+    // loads this same page with ?stage=... as a display mirror synced over a
+    // BroadcastChannel; see stage-window.js. In a stage window itself the
+    // button is hidden. Falls back to the in-page popup when no real window
+    // can be opened.
     if(focusBtn){
-      focusBtn.addEventListener("click", function(){
-        var tab = document.body.getAttribute("data-tab");
+      function openFocusPopup(tab){
         if(tab === "chords" && window.mixer.chordDisplay && window.mixer.chordDisplay.openGridPopup){
           window.mixer.chordDisplay.openGridPopup();
         } else if(tab === "lyrics" && window.lyricsPopupInstance && window.lyricsPopupInstance.open){
           window.lyricsPopupInstance.open();
+        }
+      }
+      focusBtn.addEventListener("click", async function(){
+        var tab = document.body.getAttribute("data-tab");
+        if(tab !== "chords" && tab !== "lyrics") return;
+        // StageWindow.open() is async (it awaits pywebview's bridge). await it
+        // so the popup fallback fires ONLY on a real failure, never merely
+        // because the Promise is truthy.
+        if(window.StageWindow && window.StageWindow.open){
+          var opened = await window.StageWindow.open(tab);
+          // genuinely could not open a window: fall back to the in-page popup
+          if(!opened) openFocusPopup(tab);
+        } else {
+          // stage-window.js unavailable (very old browser): keep the old popup
+          openFocusPopup(tab);
         }
       });
     }
