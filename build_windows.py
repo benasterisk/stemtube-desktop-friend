@@ -77,7 +77,6 @@ hidden_imports = [
     'aiotube',
     'yt_dlp',
     'pychord',
-    'syncedlyrics',
     'webview',
 ]
 

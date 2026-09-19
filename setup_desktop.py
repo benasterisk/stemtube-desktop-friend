@@ -51,7 +51,6 @@ ESSENTIAL_PACKAGES = [
     "scikit-learn",
     "yt-dlp[default]",
     "faster-whisper",
-    "syncedlyrics",
     "pychord",
     "mir_eval",           # Required by BTC chord detector
     "beautifulsoup4",

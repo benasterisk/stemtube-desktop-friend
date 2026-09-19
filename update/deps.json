@@ -17,7 +17,6 @@
     "numpy",
     "psutil",
     "yt-dlp[default]",
-    "syncedlyrics",
     "pychord",
     "mir_eval",
     "beautifulsoup4",

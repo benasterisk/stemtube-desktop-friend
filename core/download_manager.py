@@ -726,36 +726,9 @@ class DownloadManager:
                             print(f"[WARN] [DOWNLOAD] Error MSAF structure: {e}")
                             structure_data = None
 
-                        # Detect lyrics: Only try Musixmatch during download (fast API call)
-                        # Whisper fallback will be done AFTER extraction with vocals.mp3 (better quality)
+                        # Lyrics are detected after extraction, on the vocals stem: LRCLIB text
+                        # aligned on Whisper word timings (see extensions.py). Nothing to fetch here.
                         lyrics_data = None
-                        try:
-                            from .metadata_extractor import extract_metadata
-                            from .syncedlyrics_client import fetch_lyrics_enhanced
-
-                            print(f"[LYRICS] [DOWNLOAD] Searching Musixmatch lyrics for: {item.title}")
-
-                            # Extract artist/track from title
-                            artist, track = extract_metadata(db_title=item.title)
-
-                            if artist and track:
-                                # Only try Musixmatch (fast API call, no local processing)
-                                synced_lyrics = fetch_lyrics_enhanced(
-                                    track_name=track,
-                                    artist_name=artist,
-                                    allow_plain=False  # Only word-level
-                                )
-
-                                if synced_lyrics:
-                                    lyrics_data = synced_lyrics
-                                    print(f"[LYRICS] [DOWNLOAD] Musixmatch found: {len(lyrics_data)} segments")
-                                else:
-                                    print(f"[INFO] [DOWNLOAD] No Musixmatch lyrics - will use Whisper after extraction")
-                            else:
-                                print(f"[INFO] [DOWNLOAD] Cannot search Musixmatch (missing artist/track) - will use Whisper after extraction")
-                        except Exception as e:
-                            print(f"[WARN] [DOWNLOAD] Musixmatch search error: {e}")
-                            lyrics_data = None
 
                         # Snap music_start_time to nearest beat if beat data available
                         if music_start_time > 0 and beat_times and len(beat_times) > 0:
