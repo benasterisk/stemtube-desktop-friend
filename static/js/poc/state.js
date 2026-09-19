@@ -20,6 +20,7 @@ const SessionState = {
       pxPerSec: view.pxPerSec,
       zoomV: view.zoomV,
       scrollMode: view.scrollModePref || view.scrollMode || "center",   // the button choice, not a stray manual scroll
+      snapEnabled: window.Snap ? Snap.enabled : undefined,   // shared snap-to-beat toggle
       pos: engine.pos(),            // playhead position (seconds)
       // tempo/pitch (BPM time-stretch + Key pitch-shift). bpmBase identifies WHICH song
       // the target belongs to: without it a target saved before TempoPitch.load() ran
@@ -54,6 +55,8 @@ const SessionState = {
     if(typeof st.pxPerSec === "number") view.pxPerSec = st.pxPerSec;
     if(typeof st.zoomV === "number") view.zoomV = st.zoomV;
     view.scrollMode = view.scrollModePref = st.scrollMode || "center";
+    // snapEnabled may legitimately be false, so test for undefined
+    if(window.Snap && st.snapEnabled !== undefined) Snap.set(st.snapEnabled);
     // per-track controls
     if(st.tracks){
       Object.entries(st.tracks).forEach(([name, t])=>{
