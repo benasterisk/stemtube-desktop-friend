@@ -21,6 +21,9 @@
     "mir_eval",
     "beautifulsoup4",
     "werkzeug",
+    "beartype",
+    "rotary_embedding_torch",
+    "einops",
     "reportlab"
   ]
 }

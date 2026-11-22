@@ -184,32 +184,82 @@ def _bundled_python():
 
 # ── the entry point called from app.py ─────────────────────────────────────
 
-def check_and_apply():
-    """Run one update check. Safe to call unconditionally at startup."""
+def get_status():
+    """Read-only snapshot for the Settings panel. Never touches the network.
+
+    Returns the installed commit, when we last checked, and whatever phase the
+    last run published — enough to tell the user where they stand without
+    starting anything.
+    """
+    state = _load_state()
+    last = state.get("last_check_ts") or 0
+    info = {
+        "edition": _edition(),
+        "installed_commit": _local_commit(state),
+        "last_check_ts": last or None,
+        "auto_check": True,
+        "platform": "windows" if os.name == "nt" else "linux",
+    }
+    try:
+        from core.config import get_setting
+        info["auto_check"] = get_setting("auto_check_updates", True) is not False
+    except Exception:
+        pass
+    # The last run's phase/message, if it left one behind.
+    try:
+        with open(_status_path(), "r", encoding="utf-8") as f:
+            st = json.load(f)
+        info["last_phase"] = st.get("phase")
+        info["last_message"] = st.get("message")
+    except Exception:
+        info["last_phase"] = None
+        info["last_message"] = None
+    return info
+
+
+def check_and_apply(force=False):
+    """Run one update check. Safe to call unconditionally at startup.
+
+    force=True is the Settings panel's "Check now": it skips the once-per-run
+    sentinel, the daily throttle and the auto_check_updates preference, because
+    the user asked explicitly. The demucs guard always holds — patching files
+    underneath a running separation would be unsafe.
+    """
     # 0. guards — never during a demucs child, never twice, honor the setting
     if "--demucs-separate" in sys.argv:
         return
-    if os.environ.get(_ENV_SENTINEL) == "1":
-        return
-    try:
-        from core.config import get_setting
-        if get_setting("auto_check_updates", True) is False:
+    if not force:
+        if os.environ.get(_ENV_SENTINEL) == "1":
             return
-    except Exception:
-        pass  # setting unavailable -> default to checking
+        try:
+            from core.config import get_setting
+            if get_setting("auto_check_updates", True) is False:
+                return
+        except Exception:
+            pass  # setting unavailable -> default to checking
 
     os.environ[_ENV_SENTINEL] = "1"
+
+    # Drop any status left by an earlier run. Without this a stale "error" was
+    # re-read by the Settings panel and shown as if it were this run's result —
+    # a refusal message survived a successful update.
+    if force:
+        try:
+            os.remove(_status_path())
+        except Exception:
+            pass
 
     state = _load_state()
 
     # daily throttle: skip the network round-trip if we checked < 24h ago
-    last = state.get("last_check_ts", 0)
-    try:
-        now = time.time()
-        if last and (now - last) < _DAILY_SECONDS:
-            return
-    except Exception:
-        now = None
+    now = time.time()
+    if not force:
+        last = state.get("last_check_ts", 0)
+        try:
+            if last and (now - last) < _DAILY_SECONDS:
+                return
+        except Exception:
+            now = None
 
     try:
         _run(state, now)
@@ -244,8 +294,19 @@ def _run(state, now):
         return
 
     target = manifest.get("target_commit")
-    base = manifest.get("base_commit")
     local = _local_commit(state)
+
+    # Accepted starting points. A manifest carries `base_commit` (the engines it
+    # was built against) and may list further `also_from` commits — earlier
+    # targets that this manifest can still upgrade. Without that, publishing a
+    # second manifest stranded everyone who took the first: their recorded
+    # commit was the previous target, which no longer equalled the single base.
+    bases = []
+    if manifest.get("base_commit"):
+        bases.append(manifest["base_commit"])
+    for extra in (manifest.get("also_from") or []):
+        if extra and extra not in bases:
+            bases.append(extra)
 
     if not target:
         _log("manifest has no target_commit; skipping")
@@ -255,12 +316,23 @@ def _run(state, now):
         _progress("up_to_date", "StemTube is up to date.", 100)
         return  # already up to date
 
-    # A partial patch is only safe if the manifest's base matches what we have.
+    # A partial patch is only safe if we recognise where the install stands.
     # First-run installs have no recorded commit: accept and trust the manifest
-    # base (the patcher should have stamped it, but we allow bootstrap).
-    if local is not None and base is not None and local != base:
-        _log(f"local commit {local} != manifest base {base}; refusing partial patch. "
-             f"A full reinstall is recommended.")
+    # (the patcher should have stamped it, but we allow bootstrap).
+    if local is not None and bases and local not in bases:
+        # Surface this: _log() is a bare print(), invisible under a detached
+        # GUI launch, so a refused patch used to look exactly like an updater
+        # that never ran. Emit an "error" phase too — the launcher pops its
+        # progress window for that phase and shows the message.
+        expected = " or ".join(bases)
+        msg = (f"Update skipped: this install reports commit {local}, but the "
+               f"update expects {expected}. Reinstall StemTube to get the "
+               f"latest version.")
+        _log(f"local commit {local} not in accepted bases {bases}; refusing "
+             f"partial patch. A full reinstall is recommended.")
+        _progress("error", msg, None,
+                  {"reason": "base_mismatch", "local": local,
+                   "base": bases[0], "accepted": bases, "target": target})
         return
 
     files = manifest.get("files", [])
@@ -402,9 +474,22 @@ RESTART_REQUESTED = False
 
 
 def restart_now():
-    """Replace the current process to load the new code. MUST be called from the
-    main thread (the launcher does this after closing its progress window)."""
+    """Restart the process to load the new code. MUST be called from the main
+    thread (the launcher does this after closing its progress window)."""
     _log("restarting to apply update…")
+    if os.name == "nt":
+        # Windows has no real exec(): os.execv re-serialises argv into a command
+        # line, and an unquoted space splits it. The default install path is
+        # "%LOCALAPPDATA%\StemTube Desktop\...", so execv there relaunches a
+        # truncated path and dies with "can't open file". subprocess takes an
+        # argument LIST and quotes each item itself, so spaces survive.
+        try:
+            import subprocess
+            subprocess.Popen([sys.executable] + sys.argv, close_fds=False)
+            os._exit(0)          # leave at once; the child owns the app now
+        except Exception as e:
+            _log(f"restart failed ({e}); the update will take effect on next launch")
+        return
     try:
         os.execv(sys.executable, [sys.executable] + sys.argv)
     except Exception as e:
