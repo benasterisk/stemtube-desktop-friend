@@ -25,9 +25,9 @@ auto-downloads it if missing) for YouTube challenge solving.
 
 ## Install (recommended)
 
-Download and run **[StemTube_Desktop_Friend_1.0.1_x64-setup.exe](https://github.com/benasterisk/stemtube-desktop-friend-releases/releases/latest)** (1.4 MB).
+Download and run **[StemTube_Desktop_Friend_2.3.0_x64-setup.exe](https://github.com/benasterisk/stemtube-desktop-friend-releases/releases/latest)** (1.4 MB).
 
-On first launch the app detects your hardware and downloads the matching engine automatically — **CPU** (~640 MB) or **NVIDIA GPU** (~2.9 GB, CUDA accelerated) — then repairs its Python runtime if needed. First boot can take a few minutes; later launches are instant. Everything (Python, FFmpeg, Deno) is bundled or fetched automatically.
+On first launch the app detects your hardware and downloads the matching engine automatically — **CPU** (~0.7 GB) or **NVIDIA GPU** (~3.1 GB, CUDA accelerated) — then repairs its Python runtime if needed. First boot can take a few minutes; later launches are instant. Everything (Python, FFmpeg, Deno) is bundled or fetched automatically.
 
 ## Quick Start (from source)
 

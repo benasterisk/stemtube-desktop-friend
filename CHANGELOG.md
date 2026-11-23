@@ -7,7 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [Desktop Friend 2.3.0] - 2026-11-23
+
+The Friend edition is brought level with the Standard edition and takes its
+version number. Everything below, down to the 1.0.1 entry, is new for anyone
+coming from the 1.0.1 release.
+
+### Changed — packaging
+
+- **Installing 2.3.0 over 1.0.1 replaces the engine.** The 1.0.1 engine has no
+  in-app updater and its Python environment lacks what this version needs, so
+  the shell sets it aside and downloads the new one. Engines now state the
+  generation of their environment in an `ENGINE_GENERATION` file; the library,
+  the database and the settings live beside the engine and are not touched.
+- **From this version on, updates arrive inside the app** (Settings → Updates),
+  as in the Standard edition.
+- The uninstaller stops the engine and removes it (it used to leave several GB
+  behind).
 
 ### Added — auto remix, MIDI companion tracks
 

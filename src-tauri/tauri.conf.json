@@ -1,6 +1,6 @@
 {
   "productName": "StemTube Desktop Friend",
-  "version": "1.0.1",
+  "version": "2.3.0",
   "identifier": "com.stemtube.desktop.friend",
   "build": {
     "beforeBuildCommand": "node tools/sync-dist.js",
