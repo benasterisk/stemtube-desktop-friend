@@ -1,0 +1,10 @@
+{
+  "edition": "friend",
+  "min_engine_version": 1,
+  "base_commit": "068d0f6",
+  "also_from": [],
+  "target_commit": "068d0f6",
+  "restart_required": false,
+  "files": [],
+  "pip_installs": []
+}
