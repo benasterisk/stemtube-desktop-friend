@@ -1,5 +1,5 @@
 {
-  "_comment": "Machine-readable lockfile of the PURE-PYTHON pip deps that the auto-updater may install into an installed Friend app without a full rebuild. Source of truth for gen_manifest.py's pip_installs diff. Compiled/heavy deps (torch, torchaudio, demucs, madmom, faster-whisper) are NOT listed — changing them requires a full release. pywebview is intentionally excluded: the Linux GUI no longer uses a webview. reportlab (pure Python) draws the paper chord chart PDF. Keep in sync when adding a pure dep the app imports at runtime.",
+  "_comment": "Machine-readable lockfile of the PURE-PYTHON pip deps that the auto-updater may install into an installed Friend app without a full rebuild. Source of truth for gen_manifest.py's pip_installs diff. Compiled/heavy deps (torch, torchaudio, demucs, madmom, faster-whisper) are NOT listed — changing them requires a full release. pywebview is intentionally excluded: the Linux GUI no longer uses a webview. reportlab (pure Python) draws the paper chord chart PDF. Keep in sync when adding a pure dep the app imports at runtime. tinysoundfont plays the sampled instruments of the MIDI companion tracks: it is a small binary wheel (Windows, Linux, macOS), not pure Python, but it installs without a compiler; on Linux install it with --no-deps (its PyAudio dependency is only for live playback and has no Linux wheel).",
   "edition": "friend",
   "pip_pure": [
     "flask",
@@ -24,6 +24,7 @@
     "beartype",
     "rotary_embedding_torch",
     "einops",
-    "reportlab"
+    "reportlab",
+    "tinysoundfont"
   ]
 }
