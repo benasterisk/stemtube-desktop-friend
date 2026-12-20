@@ -3,106 +3,113 @@
   "min_engine_version": 1,
   "base_commit": "068d0f6",
   "also_from": [
-    "221de42"
+    "221de42",
+    "04e9a5e"
   ],
-  "target_commit": "04e9a5e",
+  "target_commit": "893bae1",
   "restart_required": true,
   "files": [
     {
       "path": "core/chord_chart.py",
       "status": "M",
       "sha256": "b599bf20afa50ad037240bde28f3416c0d8dcf10b2b145d3525e96424111a98b",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/04e9a5e/core/chord_chart.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/893bae1/core/chord_chart.py"
     },
     {
       "path": "core/chord_chart_pdf.py",
       "status": "M",
       "sha256": "92a7886fc41bb1e990454aa4bda08bc0d92d485351a8ac99fac25f8cbc47226f",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/04e9a5e/core/chord_chart_pdf.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/893bae1/core/chord_chart_pdf.py"
     },
     {
       "path": "core/chord_refiner.py",
       "status": "M",
       "sha256": "da4122e4757792dc29062048978e0d80d4cb53087ec15b248d7909762be5f7c9",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/04e9a5e/core/chord_refiner.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/893bae1/core/chord_refiner.py"
     },
     {
       "path": "core/live_chart.py",
       "status": "A",
       "sha256": "0c15ca38e900894d351740e8b35f82b9d642f58e7ace62be8cca72228f51608e",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/04e9a5e/core/live_chart.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/893bae1/core/live_chart.py"
     },
     {
       "path": "core/live_chart_pdf.py",
       "status": "A",
       "sha256": "64f9a851c43da1768def5042ef703c75a1e8657ecb9bccbf4c5a5cf63a4a832f",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/04e9a5e/core/live_chart_pdf.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/893bae1/core/live_chart_pdf.py"
     },
     {
       "path": "core/logging_config.py",
       "status": "M",
       "sha256": "bca78a0ea60978e9649fef07941b55c157c773439d44d53b1d09aaff3b9019e5",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/04e9a5e/core/logging_config.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/893bae1/core/logging_config.py"
     },
     {
       "path": "core/stem_activity.py",
       "status": "A",
       "sha256": "8f0e3a8453221ab7de5dc1ebdffdfb4500d8ca327fe7d20ca0cf88af71f7fefe",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/04e9a5e/core/stem_activity.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/893bae1/core/stem_activity.py"
     },
     {
       "path": "routes/media.py",
       "status": "M",
       "sha256": "ed1ef7da876b6cb61815edd0bdb3e8f47c916fa884c0a429ba33bed4df2c874b",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/04e9a5e/routes/media.py"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/893bae1/routes/media.py"
+    },
+    {
+      "path": "static/js/follow-scroll.js",
+      "status": "M",
+      "sha256": "512564a3e245507eeb3b81cf23bdcec75a733741003fa71141b883bfddcbc3e0",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/893bae1/static/js/follow-scroll.js"
     },
     {
       "path": "static/js/mixer/chord-display.js",
       "status": "M",
       "sha256": "f378efabb95b5a8c9afe69c83ad723529687ecccb02a8bdb983e188b2b272a6c",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/04e9a5e/static/js/mixer/chord-display.js"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/893bae1/static/js/mixer/chord-display.js"
     },
     {
       "path": "static/js/mixer/karaoke-display.js",
       "status": "M",
-      "sha256": "7a9b890e3016fb7c47d35d7cc9e7608225c63e2fd6c989494867b7af39e90f8d",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/04e9a5e/static/js/mixer/karaoke-display.js"
+      "sha256": "6189140e25d0f66b6cc1328e2834d39e14913f1e9aa3a193ca9ffd5ea4043599",
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/893bae1/static/js/mixer/karaoke-display.js"
     },
     {
       "path": "static/js/mixer/stage-window.js",
       "status": "M",
       "sha256": "377468da0b52e0c75f248cea56f9bbb962668302ad887e818d08162d30a5b411",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/04e9a5e/static/js/mixer/stage-window.js"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/893bae1/static/js/mixer/stage-window.js"
     },
     {
       "path": "static/js/poc/audio.js",
       "status": "M",
       "sha256": "216b791f2a93b6b21c2c9a571e377ac9d9cc07f968d93cc020b3108619648646",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/04e9a5e/static/js/poc/audio.js"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/893bae1/static/js/poc/audio.js"
     },
     {
       "path": "static/js/poc/main.js",
       "status": "M",
       "sha256": "84e9a057222fece5bc8ebc984346f0b83455db833d57c1437652c0c55ec342ce",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/04e9a5e/static/js/poc/main.js"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/893bae1/static/js/poc/main.js"
     },
     {
       "path": "static/wasm/soundtouch-worklet.js",
       "status": "M",
       "sha256": "d2b86ef3ef1355a82529c1f28e33c9a0e0e0854b819c6b5c5d88025b5ae25100",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/04e9a5e/static/wasm/soundtouch-worklet.js"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/893bae1/static/wasm/soundtouch-worklet.js"
     },
     {
       "path": "templates/mixer.html",
       "status": "M",
       "sha256": "77a2668406b10fa65ffe13e8e4517a718ce7bfb8044eeafbe6b1e2061736b821",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/04e9a5e/templates/mixer.html"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/893bae1/templates/mixer.html"
     },
     {
       "path": "tests/soundtouch_worklet_test.js",
       "status": "A",
       "sha256": "909ddc540d70a24079d2e0f0157a75bf4c5c1e9b728aee4ab4f0c6534eed2722",
-      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/04e9a5e/tests/soundtouch_worklet_test.js"
+      "url": "https://raw.githubusercontent.com/benasterisk/stemtube-desktop-friend/893bae1/tests/soundtouch_worklet_test.js"
     }
   ],
   "pip_installs": []
