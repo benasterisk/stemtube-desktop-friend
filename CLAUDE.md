@@ -30,6 +30,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | `routes/downloads.py` | YouTube search/download routes restored |
 | `routes/admin_api.py` | Includes cookie upload/management routes |
 | `core/madmom_chord_detector.py` | Beat/chord detection with compiled-mode path fix |
+| `core/live_chart.py` / `core/live_chart_pdf.py` | Live chart, the default of `chart.pdf` (`layout=live`, "PDF" button; "PDF détaillé" = `layout=full`, the former export): the whole song on one A4 page, one cell per bar, parts named from the chord repetition and the stem activity, chords cleaned bar by bar; PDF text in French. Same code as the server edition |
+| `core/stem_activity.py` | Per beat, how loud each stem is against its own loud passages, cached in `<stems_dir>/analysis/activity.json`; `sung_flags`, `solo_spans`. Read by the live chart and by `chord_refiner._reread_solos` (chords under a solo read without the soloing stem) |
 
 ## Auto remix and MIDI companion tracks
 
